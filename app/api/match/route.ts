@@ -4,6 +4,36 @@ import { matchJobToCandidate } from '@/lib/llm';
 
 export const maxDuration = 60;
 
+export async function GET(req: NextRequest) {
+  try {
+    const jobId = new URL(req.url).searchParams.get('jobId');
+
+    if (!jobId) {
+      return NextResponse.json(
+        { error: 'jobId шаардлагатай' },
+        { status: 400 }
+      );
+    }
+
+    const job = store.getJobById(jobId);
+    if (!job) {
+      return NextResponse.json(
+        { error: 'Ажлын байр олдсонгүй' },
+        { status: 404 }
+      );
+    }
+
+    const matches = store.getMatchesForJob(jobId);
+    return NextResponse.json({ success: true, data: matches });
+  } catch (error) {
+    console.error('Get matches error:', error);
+    return NextResponse.json(
+      { error: 'Тохирлын жагсаалт авахад алдаа гарлаа' },
+      { status: 500 }
+    );
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
